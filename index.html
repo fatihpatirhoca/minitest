@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FOM - Quiz</title>
+    <meta name="description" content="Offline Quiz / Yarışma Uygulaması">
+    <link rel="stylesheet" href="index.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Main Menu -->
+        <div id="scene-menu" class="scene active">
+            <div class="logo-container"
+                style="flex: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                <div class="logo-circle"
+                    style="width: 120px; height: 120px; background: var(--primary); border-radius: 30px; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800; color: white; margin-bottom: 20px; box-shadow: 0 10px 30px var(--primary-glow);">
+                    FOM
+                </div>
+                <h1 style="font-size: 2.5rem; letter-spacing: -1px;">Yarışma</h1>
+                <p style="color: var(--text-secondary);">Bilişim Dünyasını Keşfet</p>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-primary" onclick="app.startQuiz()">BAŞLA</button>
+                <button class="btn glass-card" onclick="app.showScene('settings')"
+                    style="padding: 12px;">AYARLAR</button>
+                <button class="btn glass-card" onclick="app.showScene('about')" style="padding: 12px;">HAKKINDA</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="scene-quiz" class="scene">
+            <div class="quiz-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div id="timer-bar"
+                    style="height: 4px; background: var(--primary); position: absolute; top: 0; left: 0; width: 100%; transition: width 0.1s linear;">
+                </div>
+                <div id="question-count" class="glass-card"
+                    style="padding: 8px 16px; border-radius: 12px; font-size: 0.9rem;">Soru: 1/15</div>
+                <div id="score-display" class="glass-card"
+                    style="padding: 8px 16px; border-radius: 12px; font-size: 0.9rem; font-weight: 700;">Puan: 0</div>
+            </div>
+
+            <div id="question-container" class="glass-card"
+                style="flex: 1; min-height: 180px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.2rem; font-weight: 600; line-height: 1.4;">
+                <p id="question-text">Soru yükleniyor...</p>
+            </div>
+
+            <div id="lifelines" style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <button id="btn-5050" class="btn glass-card" onclick="app.useHalfHalf()"
+                    style="flex: 1; padding: 10px; font-size: 0.8rem;">🌓 50/50</button>
+                <button id="btn-skip" class="btn glass-card" onclick="app.useSkip()"
+                    style="flex: 1; padding: 10px; font-size: 0.8rem;">⏭️ PAS GEÇ</button>
+            </div>
+
+            <div id="options-container" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Options injected by JS -->
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="scene-results" class="scene">
+            <h2 style="text-align: center; font-size: 2rem; margin-top: 40px;">Tebrikler!</h2>
+            <div class="glass-card"
+                style="margin-top: 20px; display: flex; flex-direction: column; gap: 15px; text-align: center;">
+                <div style="font-size: 3rem; font-weight: 800; color: var(--primary);" id="result-score">0</div>
+                <p style="color: var(--text-secondary);">Toplam Puan</p>
+                <hr style="border: none; border-top: 1px solid var(--surface-border);">
+                <div style="display: flex; justify-content: space-around;">
+                    <div>
+                        <div id="result-correct" style="font-size: 1.2rem; font-weight: 700; color: var(--success);">0
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">Doğru</div>
+                    </div>
+                    <div>
+                        <div id="result-wrong" style="font-size: 1.2rem; font-weight: 700; color: var(--danger);">0
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">Yanlış</div>
+                    </div>
+                    <div>
+                        <div id="result-percent" style="font-size: 1.2rem; font-weight: 700;">%0</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">Başarı</div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="app.showScene('menu')" style="margin-top: auto;">TEKRAR
+                OYNA</button>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="scene-settings" class="scene">
+            <h2>Ayarlar</h2>
+            <div class="glass-card">
+                <p style="margin-bottom: 15px; font-weight: 600;">Tema Seçimi</p>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <button class="theme-btn" data-theme="default"
+                        style="aspect-ratio: 1; background: #4f46e5; border-radius: 12px; border: 2px solid white;"></button>
+                    <button class="theme-btn" data-theme="light"
+                        style="aspect-ratio: 1; background: #e2e8f0; border-radius: 12px; border: 1px solid var(--surface-border);"></button>
+                    <button class="theme-btn" data-theme="blue"
+                        style="aspect-ratio: 1; background: #2563eb; border-radius: 12px; border: 1px solid var(--surface-border);"></button>
+                    <button class="theme-btn" data-theme="purple"
+                        style="aspect-ratio: 1; background: #9333ea; border-radius: 12px; border: 1px solid var(--surface-border);"></button>
+                    <button class="theme-btn" data-theme="green"
+                        style="aspect-ratio: 1; background: #16a34a; border-radius: 12px; border: 1px solid var(--surface-border);"></button>
+                </div>
+                <div class="glass-card" style="margin-top: 20px;">
+                    <button id="btn-sound-toggle" class="btn glass-card" onclick="app.toggleSound()"
+                        style="padding: 12px;">🔊 Ses: AÇIK</button>
+                </div>
+            </div>
+            <button class="btn glass-card" onclick="app.showScene('menu')" style="margin-top: auto;">GERİ DÖN</button>
+        </div>
+
+        <!-- About Screen -->
+        <div id="scene-about" class="scene">
+            <h2>Hakkında</h2>
+            <div class="glass-card" style="flex: 1; min-height: 300px; line-height: 1.6;">
+                <p style="margin-bottom: 10px; font-weight: 700; color: var(--primary); font-size: 1.2rem;">Korkuteli
+                    Nene Hatun MTAL</p>
+                <p style="margin-bottom: 20px; font-weight: 600; color: var(--text-secondary);">Bilişim Teknolojileri
+                    Öğretmenleri</p>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <p>Fatih Patır</p>
+                    <p>Orhan Akar</p>
+                    <p>Murat Aslı</p>
+                </div>
+                <p style="margin-top: auto; padding-top: 40px; font-size: 0.9rem; color: var(--text-secondary);">© 2025
+                </p>
+            </div>
+            <button class="btn glass-card" onclick="app.showScene('menu')">GERİ DÖN</button>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>
